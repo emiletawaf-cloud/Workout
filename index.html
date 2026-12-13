@@ -392,6 +392,32 @@
   .quiz-next{display:block;width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:var(--navy);
     color:#fff;font-weight:800;font-size:14px;cursor:pointer;}
   .quiz-next:disabled{opacity:.4;cursor:default;}
+  .tool-row{display:flex;gap:10px;margin-bottom:20px;}
+  .tool-row .nutri-btn{margin-bottom:0;flex:1;}
+  .nutri-btn.alt{background:#EEF0FA;border-color:#C9CFEA;color:#2E3A6B;}
+  .m-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+  .m-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;}
+  .m-field input{font-size:16px;font-weight:700;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;width:100%;box-sizing:border-box;}
+  .m-field input:focus{outline:none;border-color:var(--clay);}
+  .m-save{display:block;width:100%;padding:13px;border:none;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:6px;}
+  .m-msg{font-size:12px;color:var(--red);min-height:16px;margin-bottom:6px;}
+  .m-nudge{font-size:12px;color:var(--sub);margin-bottom:14px;line-height:1.5;}
+  .m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .m-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:hidden;}
+  .m-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);}
+  .m-val{font-size:24px;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums;}
+  .m-val small{font-size:12px;color:var(--sub);font-weight:700;}
+  .m-delta{font-size:11px;color:var(--teal);font-weight:700;margin-bottom:6px;line-height:1.35;}
+  .spark{width:100%;height:30px;display:block;}
+  .spark-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw-line 1.2s ease forwards;}
+  @keyframes draw-line{to{stroke-dashoffset:0;}}
+  .m-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:12px;}
+  .m-date{font-weight:800;flex:0 0 auto;font-variant-numeric:tabular-nums;}
+  .m-vals{flex:1;color:var(--sub);line-height:1.4;}
+  .m-del{border:none;background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;padding:4px 6px;}
+  @media (prefers-reduced-motion: reduce){ .spark-line{stroke-dashoffset:0 !important;} }
+  .video-fallback button{font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.18);border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-family:inherit;margin-right:6px;}
+  .vf-paste{margin-top:10px;}
 </style>
 </head>
 <body>
@@ -535,6 +561,7 @@ const EX = {
   legpress: {name:'Leg press \u2014 partial range', cat:'lower', reps:'12 reps', sets:3, cue:'Never past 90\u00b0 knee flexion. Slow, controlled, light-moderate weight.', joint:'light', move:'legPush', spot:'Reclined seat facing a large angled platform you push away with your feet.'},
   hipabd: {name:'Hip abductor / adductor', cat:'lower', reps:'15 reps each way', sets:3, cue:'Outer thigh/glute shaping with almost zero knee stress.', joint:'none', move:'outDouble', spot:'Seated machine with padded levers on the outside (or inside) of both thighs that push apart or together.'},
   legraise: {name:'Straight leg raises', cat:'lower', reps:'15 reps', sets:3, cue:'Leg stays straight throughout \u2014 pure quad activation, no knee bend.', joint:'none', move:'legUp', spot:'Lying on a bench or mat, or a captain\u2019s chair \u2014 the working leg never bends at the knee.'},
+  pronecurl: {name:'Prone leg curl', cat:'lower', reps:'12 reps', sets:3, cue:'Light-moderate weight. Hips pressed into the pad, curl up smoothly, 3 seconds back down. Stop if the knee pinches.', joint:'light', move:'legBack', spot:'Machine where you lie face down on an angled pad; a roller sits on the back of your ankles and curls toward your glutes.'},
   hamcurl: {name:'Seated hamstring curl', cat:'lower', reps:'12 reps', sets:3, cue:'Light-moderate weight, controlled on the way back up.', joint:'light', move:'legBack', spot:'Seated machine, a padded roller rests against the back of your ankles and curls under the seat.'},
   glutebridge: {name:'Glute bridge / hip thrust', cat:'lower', reps:'15 reps', sets:3, cue:'Minimal knee involvement. Squeeze glutes at the top.', joint:'none', move:'hipLift', spot:'Upper back against a bench or pad, hips drop then drive straight up toward the ceiling.'},
   kickback: {name:'Cable kickbacks', cat:'lower', reps:'15 reps / side', sets:3, cue:'Working knee stays only slightly bent and stable.', joint:'light', move:'legKick', spot:'Low cable pulley with an ankle strap, leg kicks straight back and slightly up.'},
@@ -601,6 +628,14 @@ const EX = {
   pistol_squat_progression: {name:'Pistol squat progression', cat:'lower', reps:'5\u20138 reps / side', sets:3, cue:'Hold onto a door frame or chair for balance at first \u2014 depth comes with practice, not force.', move:'squat', spot:'No equipment \u2014 single-leg squat, other leg extended straight out in front. Use a box or chair to sit onto if full range isn\u2019t there yet.', perSide:true},
 
   // ---- Knee-Safe 45-min additions ----
+  warmup_walk: {name:'Warm-up: walk to the gym', cat:'cardio', reps:'5 min walk', sets:1, preDone:true, cue:'Already done on your way in. Walk, don\u2019t run \u2014 running is repeated impact on the tear. Untick it if you drove or skipped it.', move:'arc', spot:'Your walk to the gym. Ticked automatically so the workout timer starts with your first real exercise.', joint:'none'},
+  warmup_bands_lower: {name:'Warm-up: band activation (lower)', cat:'lower', reps:'2 rounds \u00b7 10\u201312 each', sets:2, cue:'Mini loop band just above the knees. Per round: 12 glute bridges, 10 clamshells per side, 10 side steps each way. Light and slow \u2014 feel the glutes, not the knees.', move:'outDouble', spot:'A mini loop resistance band (the elastic, \u201castek\u201d) \u2014 usually kept by the mats or cable area. Just floor space, no machine.', joint:'none'},
+  warmup_bands_upper: {name:'Warm-up: band activation (upper)', cat:'upper', reps:'2 rounds \u00b7 12\u201315 each', sets:2, cue:'Long resistance band. Per round: 15 pull-aparts at chest height, 10 shoulder dislocates (straight arms from front to behind), 12 external rotations per arm. Light, no pinching in the shoulder.', move:'pullIn', spot:'A long elastic resistance band held in both hands \u2014 no machine, just standing room.'},
+  warmup_cardio: {name:'Warm-up: 5 min easy cardio', cat:'cardio', reps:'5 min easy', sets:1, cue:'Bike, elliptical or incline walk at an easy pace \u2014 just enough to break a light sweat and loosen the hips and ankles.', move:'pedal', spot:'Any cardio machine at a comfortable pace.'},
+  jump_rope: {name:'Jump rope', cat:'cardio', reps:'60-sec rounds', sets:4, cue:'Small hops on the balls of the feet, wrists turn the rope, elbows close. Stop a round early if calves or shins complain \u2014 you\u2019re coming back after a break.', move:'arc', spot:'A jump rope (usually near the mats) and a clear patch of floor.', timed:true, holdSeconds:60, restSeconds:30},
+  shadow_box: {name:'Shadow boxing rounds', cat:'cardio', reps:'2-min rounds', sets:4, cue:'Jab\u2013cross\u2013hook\u2013cross, slip, move your feet. Stay loose for the first two rounds, then pick up the pace. Hands back up after every combo.', move:'cross', spot:'No equipment \u2014 an open patch of floor, ideally facing a mirror.', timed:true, holdSeconds:120, restSeconds:45},
+  heavy_bag: {name:'Heavy bag rounds', cat:'cardio', reps:'2-min rounds', sets:4, cue:'Combinations with power on the cross and hook, hands up between combos. Last 20 seconds of each round: all-out flurry. Wrap or glove your hands.', move:'pushOut', spot:'The hanging heavy bag in the boxing/functional area. No bag at your gym? Swap to shadow boxing.', timed:true, holdSeconds:120, restSeconds:45},
+  russian_twist: {name:'Russian twists', cat:'core', reps:'20 total', sets:3, cue:'Lean back slightly, feet down, rotate from the ribs \u2014 not just the arms. Hold a light plate or dumbbell to make it harder.', move:'rotate', spot:'Floor mat. Optional light plate or dumbbell held at the chest.'},
   warmup_bike: {name:'Warm-up: easy bike', cat:'cardio', reps:'5 min easy', sets:1, cue:'Easy spin, seat high, light resistance. Gets the knee moving and warm before any loading.', move:'pedal', spot:'Stationary bike at very light resistance \u2014 you should be able to hold a full conversation.', joint:'none'},
   tke: {name:'Terminal knee extensions', cat:'lower', reps:'15 reps / side', sets:3, cue:'Start with a slight knee bend, straighten fully against the band or cable, squeeze the quad for 1 sec. Stay pain-free.', move:'legUp', spot:'Low cable or resistance band anchored behind your knee \u2014 straighten the knee through the last 30\u00b0 against the pull.', joint:'light', perSide:true},
   cable_pullthrough: {name:'Cable pull-throughs', cat:'lower', reps:'12 reps', sets:3, cue:'Hinge at the hips, not the knees \u2014 push the hips back, then snap them forward and squeeze the glutes.', move:'hinge', spot:'Low cable with a rope between your legs, facing away from the stack \u2014 a hip hinge with almost no knee bend.', joint:'none'},
@@ -610,6 +645,9 @@ const EX = {
   pallof_press: {name:'Pallof press', cat:'core', reps:'10 reps / side', sets:3, cue:'Stand tall, press the handle straight out and resist the cable trying to twist you \u2014 hips and feet stay still.', move:'pushOut', spot:'Cable at chest height beside you \u2014 hold the handle at your chest, press it straight out and back. Anti-rotation core work without twisting the knee.', joint:'none', perSide:true},
   chest_supported_row: {name:'Chest-supported row', cat:'upper', reps:'10\u201312 reps', sets:3, cue:'Chest on the pad so the back does the work \u2014 pull the elbows back and squeeze the shoulder blades.', move:'pullIn', spot:'Seated row machine with a chest pad (or an incline bench with dumbbells) \u2014 no load on the lower back or legs.'},
   bike_hiit: {name:'Bike intervals', cat:'cardio', reps:'25 min', sets:1, cue:'8 rounds of 1 min hard / 2 min easy. Make \u201chard\u201d hard with cadence, not heavy resistance. Seat high.', move:'pedal', spot:'Stationary bike \u2014 intervals are the time-efficient way to build heart fitness with zero impact on the knee.', joint:'none'},
+  // ---- Glute builders added for lower-body focus ----
+  hip_thrust: {name:'Hip thrust', cat:'lower', reps:'10\u201312 reps', sets:3, cue:'Chin tucked, ribs down. Drive through the heels until the hips are fully extended and squeeze the glutes for 1 sec. Shins roughly vertical at the top. Keep it pain-free.', move:'hipLift', spot:'Upper back on a bench, a barbell (padded) or the hip-thrust machine across your hips, feet flat \u2014 drive the hips up. One of the best-studied glute builders.', joint:'light'},
+  back_extension: {name:'45\u00b0 back extension (glute focus)', cat:'lower', reps:'12\u201315 reps', sets:3, cue:'Round the upper back slightly and squeeze the glutes to lift \u2014 the hips do the work, not the lower back. Stop when your body is in a straight line.', move:'hinge', spot:'45\u00b0 hyperextension bench: hips on the pad, ankles under the rollers, hinge forward and drive back up. Knees stay straight.', joint:'none'},
 };
 
 
@@ -621,10 +659,11 @@ const KNEE_RULES = `
   <p class="meta">Lateral meniscus tear (Grade III) &middot; medial degeneration &middot; mild effusion &middot; early OA</p>
   <div class="rule"><b>General rule:</b> any sharp pain, pinching, or instability &mdash; stop that exercise and move to the next. Mild muscle fatigue is fine, joint pain is not.</div>
   <div class="rule"><b>Leg press:</b> never past 90&deg; knee flexion, light-moderate load only.</div>
+  <div class="rule"><b>Warm-up:</b> your 5-minute walk in + the band activation (mini loop band above the knees, light) is enough. Walk, don&rsquo;t run to the gym. Do one light ramp-up set before your first working set on each machine.</div>
   <div class="rule"><b>Cardio:</b> elliptical and bike only &mdash; zero impact. Bike seat high so the knee doesn't over-flex at the bottom of the stroke.</div>
   <div class="rule"><b>Padel and other pivoting sports:</b> they hit exactly what this list avoids (sudden stops, twisting, lateral lunges). Check with your physio or surgeon that the knee is ready, warm up first, and stop if it catches, locks or swells.</div>
   <div class="rule"><b>Bike intervals:</b> get the intensity from cadence, not heavy resistance, so the knee isn't grinding under load.</div>
-  <div class="rule"><b>Newer knee-loading moves</b> (terminal knee extensions, shallow wall sit): keep them light, shallow and pain-free, and run them past your physio or surgeon before adding them &mdash; this list is conservative because of your tear.</div>
+  <div class="rule"><b>Newer knee-loading moves</b> (terminal knee extensions, shallow wall sit, hip thrusts): keep them light, shallow and pain-free, and run them past your physio or surgeon before adding them &mdash; this list is conservative because of your tear.</div>
   <div class="avoid-box"><b>Avoid completely:</b> squats &middot; lunges &middot; full-range leg extensions (the short terminal-extension version is the exception) &middot; deep wall sits &middot; jumping / plyometrics &middot; pivoting or lateral agility drills &middot; treadmill running &middot; stair climber.</div>
 `;
 
@@ -683,19 +722,44 @@ const CALISTHENICS_RULES = `
 `;
 
 
+const BACKTOGYM_RULES = `
+  <h2>Program rules</h2>
+  <p class="meta">Strength + kickboxing conditioning &middot; for getting back into a routine</p>
+  <div class="rule"><b>Weeks 1&ndash;2 are a re-start:</b> do 2 sets per exercise, leave 3&ndash;4 reps in the tank, and stop each set feeling you could do more. From week 3 go to 3 sets and add weight when every set feels clean.</div>
+  <div class="rule"><b>Soreness is normal after a year off</b> &mdash; expect 2&ndash;3 days of it in the first week. Sharp or joint pain is not: stop and swap the exercise.</div>
+  <div class="rule"><b>Kickboxing day:</b> rounds are 2 minutes with 45 seconds of rest, like a real class. Wrap your hands for bag work, and keep the first two rounds easy.</div>
+  <div class="rule"><b>Warm-up:</b> 5 minutes of easy cardio, then the band activation on strength days. Do one light ramp-up set before the first working set of each lift.</div>
+  <div class="rule"><b>Fri is optional:</b> a kickboxing class or bag session there counts as a bonus day &mdash; never as a make-up for a missed one.</div>
+  <div class="rule"><b>Missed a day?</b> Just pick the week back up. Three good sessions a week beats five you burn out on.</div>
+`;
+
 const PROGRAMS = {
   kneesafe: {
-    title:'Knee-Safe Recovery', ver:2, subtitle:'Lateral meniscus tear (Grade III) friendly \u00b7 Sun, Mon, Wed, Thu + optional Tue',
+    title:'Knee-Safe Recovery', ver:5, subtitle:'Lateral meniscus tear (Grade III) friendly \u00b7 gym Sun\u2013Thu, padel Fri & Sat',
     accent:'#E2603A', tagText:'Injury program', rulesLabel:'Knee rules', rulesHtml:KNEE_RULES,
     homeIcon:`<path d="M12 2 L9 11 L13 21" stroke="white" stroke-width="2.4" fill="none"/><circle cx="9" cy="11" r="2.2" stroke="#E2603A" stroke-width="1.6" fill="#14213B"/>`,
     days:[
-      {label:'Day 1', focus:'Lower body A (knee-safe) + core \u00b7 ~45 min', tag:'Lower A', ids:['warmup_bike','tke','legpress','hamcurl','cable_pullthrough','hipabd','shallow_wall_sit','calfraise','side_plank','plank']},
-      {label:'Day 2', focus:'Upper body A + core \u00b7 ~45 min', tag:'Upper A', ids:['warmup_bike','chestpress','latpull','seatedrow','shoulderpress','facepull','bicep','tricep','pallof_press','plank']},
-      {label:'Day 3', focus:'Optional \u00b7 bike intervals + core \u00b7 ~40 min \u2014 only if you feel like it', tag:'Optional', ids:['warmup_bike','bike_hiit','deadbug','bird_dog']},
-      {label:'Day 4', focus:'Lower body B (glutes, hamstrings, hips) + core \u00b7 ~45 min', tag:'Lower B', ids:['warmup_bike','glutebridge','hamcurl','kickback','legraise','hipabd','tib_raise','deadbug','bird_dog','side_plank']},
-      {label:'Day 5', focus:'Upper body B (volume) + core \u00b7 ~45 min', tag:'Upper B', ids:['warmup_bike','inclinepress','chest_supported_row','lateralraise','pecdeckrear','hammercurl','pushdown_rope','pallof_press','plank']},
+      {label:'Day 1', focus:'Legs + glutes A (knee-safe) + core \u00b7 ~60 min', tag:'Legs A', ids:['warmup_walk','warmup_bands_lower','legpress','hamcurl','pronecurl','hipabd','hip_thrust','cable_pullthrough','tke','calfraise','tib_raise','side_plank','plank']},
+      {label:'Day 2', focus:'Chest, shoulders & triceps + core \u00b7 ~60 min', tag:'Chest + shoulders', ids:['warmup_walk','warmup_bands_upper','chestpress','inclinepress','cableflye','shoulderpress','lateralraise','tricep','pushdown_rope','ohext','pallof_press','plank']},
+      {label:'Day 3', focus:'Cardio + core \u00b7 ~60 min', tag:'Cardio + core', ids:['warmup_walk','bike','bike_hiit','deadbug','bird_dog','side_plank','pallof_press','plank']},
+      {label:'Day 4', focus:'Glutes + hamstrings B (lighter) + core \u00b7 ~60 min', tag:'Glutes B', ids:['warmup_walk','warmup_bands_lower','glutebridge','back_extension','pronecurl','hamcurl','kickback','hipabd','legraise','tib_raise','calfraise','deadbug','bird_dog','side_plank']},
+      {label:'Day 5', focus:'Back & biceps + core \u00b7 ~60 min', tag:'Back + biceps', ids:['warmup_walk','warmup_bands_upper','latpull','seatedrow','chest_supported_row','facepull','pecdeckrear','bicep','hammercurl','cablecurl','pallof_press','plank']},
       {label:'Day 6', focus:'Padel / play day', tag:'Padel', ids:[], restEmoji:'\uD83C\uDFBE', restNote:'Gym\u2019s off \u2014 go play. Warm up properly first (10 min easy bike or brisk walking), and stop if the knee catches, locks or swells.'},
       {label:'Day 7', focus:'Padel / rest', tag:'Padel', ids:[], restEmoji:'\uD83C\uDFBE', restNote:'No gym today \u2014 play or rest. Recovery counts.'},
+    ]
+  },
+  backtogym: {
+    title:'Back to the Gym', ver:1, subtitle:'Strength + kickboxing conditioning \u00b7 ideal for restarting after a break',
+    accent:'#C2255C', tagText:'Strength + kickboxing', rulesLabel:'Program rules', rulesHtml:BACKTOGYM_RULES,
+    homeIcon:`<rect x="7" y="4" width="10" height="9" rx="4.5" stroke="white" stroke-width="2" fill="none"/><path d="M9 13 V17 H15 V13" stroke="white" stroke-width="2" fill="none"/><path d="M8 20 H16" stroke="white" stroke-width="2"/>`,
+    days:[
+      {label:'Day 1', focus:'Lower body \u2014 glutes & legs \u00b7 ~55 min', tag:'Lower', ids:['warmup_cardio','warmup_bands_lower','goblet_squat','rdl','hip_thrust','lunge','hamcurl','hipabd','calfraise','plank']},
+      {label:'Day 2', focus:'Upper body \u00b7 ~50 min', tag:'Upper', ids:['warmup_cardio','warmup_bands_upper','inclinepress','latpull','shoulderpress_db','seatedrow','lateralraise','cablecurl','pushdown_rope','pallof_press']},
+      {label:'Day 3', focus:'Rest', tag:'Rest', ids:[], restEmoji:'\uD83D\uDE34', restNote:'Rest day. An easy 20\u201330 min walk and some stretching is plenty \u2014 this is when the work from Sun and Mon sinks in.'},
+      {label:'Day 4', focus:'Kickboxing conditioning + core \u00b7 ~45 min', tag:'Kickboxing', ids:['warmup_cardio','jump_rope','shadow_box','heavy_bag','mountain_climbers','woodchop','russian_twist','deadbug','plank']},
+      {label:'Day 5', focus:'Full body strength \u00b7 ~55 min', tag:'Full body', ids:['warmup_cardio','legpress_full','step_up','dbrow','pushup','facepull','kickback','cablecrunch','side_plank']},
+      {label:'Day 6', focus:'Optional \u00b7 kickboxing class or bag session', tag:'Bonus', ids:[], restEmoji:'\uD83E\uDD4A', restNote:'Bonus day: a kickboxing class or a few bag rounds is perfect here. Totally fine to skip it \u2014 never make it up.'},
+      {label:'Day 7', focus:'Rest', tag:'Rest', ids:[], restEmoji:'\uD83D\uDE34', restNote:'Rest day. Sleep, water, a long walk if you feel like it.'},
     ]
   },
   over40: {
@@ -816,7 +880,7 @@ const POOLS = {
   bwCore: ['plank','deadbug','glutebridge','bird_dog','balance_stance','superman'],
   kneeUpper: ['chestpress','latpull','seatedrow','shoulderpress','bicep','tricep'],
   kneeUpperBw: ['pushup','tricep_dip_chair','pike_pushup','table_row'],
-  kneeLower: ['legpress','hipabd','legraise','hamcurl','glutebridge','kickback','cable_pullthrough','tib_raise','tke'],
+  kneeLower: ['legpress','pronecurl','hipabd','legraise','hamcurl','glutebridge','kickback','cable_pullthrough','tib_raise','tke','hip_thrust','back_extension'],
   kneeLowerBw: ['glutebridge','balance_stance','tib_raise'],
   kneeCore: ['plank','deadbug','bird_dog','balance_stance','woodchop','side_plank','pallof_press'],
   kneeCardio: ['elliptical','bike','bike_hiit'],
@@ -1010,8 +1074,9 @@ const ALT_EXERCISES = {
   legpress:['legraise','hipabd','glutebridge','tke','cable_pullthrough'],
   hipabd:['kickback','glutebridge','legraise'],
   legraise:['hipabd','glutebridge'],
-  hamcurl:['glutebridge','kickback','cable_pullthrough'],
-  glutebridge:['hipabd','kickback','cable_pullthrough'],
+  hamcurl:['pronecurl','glutebridge','kickback','cable_pullthrough'],
+  pronecurl:['hamcurl','glutebridge','kickback','cable_pullthrough'],
+  glutebridge:['hipabd','kickback','cable_pullthrough','hip_thrust'],
   kickback:['hipabd','glutebridge'],
   elliptical:['bike','bike_hiit'],
   bike:['elliptical','bike_hiit'],
@@ -1067,14 +1132,22 @@ const ALT_EXERCISES = {
   l_sit_progression:['hollow_body_hold','plank'],
   pistol_squat_progression:['squat_bw','lunge_bw'],
   warmup_bike:['elliptical','bike'],
+  warmup_walk:['warmup_bike','elliptical'],
+  warmup_cardio:['elliptical','bike','inclinewalk'],
+  jump_rope:['shadow_box','high_knees','jumping_jacks'],
+  shadow_box:['heavy_bag','jump_rope','mountain_climbers'],
+  heavy_bag:['shadow_box','jump_rope','mountain_climbers'],
+  russian_twist:['woodchop','deadbug','plank'],
   tke:['cable_pullthrough','legraise'],
-  cable_pullthrough:['glutebridge','hamcurl'],
+  cable_pullthrough:['glutebridge','hamcurl','back_extension','hip_thrust'],
   shallow_wall_sit:['legraise','tke'],
   tib_raise:['calfraise'],
   side_plank:['plank','deadbug'],
   pallof_press:['woodchop','deadbug'],
   chest_supported_row:['seatedrow','latpull'],
   bike_hiit:['elliptical','bike'],
+  hip_thrust:['glutebridge','cable_pullthrough'],
+  back_extension:['cable_pullthrough','glutebridge'],
 };
 
 /* =========================================================
@@ -1089,7 +1162,7 @@ let screen = 'home'; // 'home' | 'quiz' | 'advisory' | 'program' | 'nutrition'
 let quizStep = 0;
 let quizAnswers = {};
 let nutriGoal = 'Maintain';
-const APP_VERSION = '23 Nov 2026 \u00b7 watch remote v2';
+const APP_VERSION = '13 Dec 2026 \u00b7 60-min split + band warm-up';
 const expandedCards = new Set(); // completed exercise cards the user re-opened
 let popKey = null;      // pip that was just ticked (gets a pop animation)
 let justDoneKey = null; // exercise card that just collapsed (gets a flash)
@@ -1140,6 +1213,7 @@ function posFromLabel(label){
 
 function makeSlotState(exId){
   const ex = EX[exId];
+  if(ex.preDone && !ex.perSide) return new Array(ex.sets).fill(true);
   return ex.perSide
     ? {left: new Array(ex.sets).fill(false), right: new Array(ex.sets).fill(false)}
     : new Array(ex.sets).fill(false);
@@ -1269,6 +1343,7 @@ function stopTimerIfComplete(pid, dayLabel, isComplete){
 /* ---- Full-screen completion celebration ---- */
 const CELEBRATIONS = {
   kneesafe: {emoji:'\u{1F525}\u{1F9B5}', msg:'Look at you go!'},
+  backtogym: {emoji:'\u{1F94A}\u{1F525}', msg:'Knockout session!'},
   over40: {emoji:'\u{1F4AA}', msg:'Still got it!'},
   over50: {emoji:'\u{1F3C6}', msg:'Age is just a number!'},
   sa7el: {emoji:'\u{1F981}\u{1F525}', msg:'3ash ya wa7sh!'},
@@ -1495,7 +1570,7 @@ function renderHome(){
       ${otherIds.map(programCard).join('')}
     </div>
     <div class="app-ver">Version ${APP_VERSION}</div>
-    <button class="nutri-btn" id="openNutrition">\u{1F957} Nutrition Guide</button>
+    <div class="tool-row"><button class="nutri-btn" id="openNutrition">\u{1F957} Nutrition</button><button class="nutri-btn alt" id="openMeasure">\uD83D\uDCCF Measurements</button></div>
   `;
   app.querySelectorAll('[data-open]').forEach(btn=>{
     btn.onclick = ()=> enterProgram(btn.dataset.open);
@@ -1507,6 +1582,7 @@ function renderHome(){
     document.getElementById('startQuizBtn').onclick = startQuiz;
   }
   document.getElementById('openNutrition').onclick = ()=>{ screen='nutrition'; render(); };
+  document.getElementById('openMeasure').onclick = ()=>{ screen='measure'; render(); };
   animateHero(app);
 }
 
@@ -1837,6 +1913,40 @@ async function findVideo(exId){
   return '';
 }
 
+/* ---- Your own videos: paste a YouTube link once, it plays in the pop-up from then on ---- */
+function parseYouTubeId(input){
+  const t = (input || '').trim();
+  if(!t) return '';
+  if(/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+  const m = t.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function getMyVideo(exId){ try{ return localStorage.getItem('wk-myvid-' + exId) || ''; }catch(e){ return ''; } }
+function setMyVideo(exId, id){
+  try{ if(id) localStorage.setItem('wk-myvid-' + exId, id); else localStorage.removeItem('wk-myvid-' + exId); }catch(e){ /* ignore */ }
+}
+function pastePanelHtml(exId){
+  const hasCustom = !!getMyVideo(exId);
+  return `<div class="video-fallback"><div class="vf-paste">
+    <b style="font-size:12.5px;">Use your own video</b>
+    <p style="margin:4px 0 0 0;font-size:12px;color:#BDB7D6;">Tap \u201cSearch on YouTube\u201d, pick a video you like, copy its link (Share \u2192 Copy link) and paste it here. It plays in this window from now on.</p>
+    <input id="ytLinkInput" type="text" placeholder="https://youtu.be/\u2026" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="ytLinkSave">Save video</button>${hasCustom ? '<button id="ytLinkReset">Back to default</button>' : ''}
+    <div class="vf-err" id="ytLinkErr"></div>
+  </div></div>`;
+}
+function wirePastePanel(exId){
+  const save = document.getElementById('ytLinkSave');
+  if(save) save.onclick = ()=>{
+    const id = parseYouTubeId(document.getElementById('ytLinkInput').value);
+    if(!id){ document.getElementById('ytLinkErr').textContent = 'That doesn\u2019t look like a YouTube link. Try Share \u2192 Copy link in YouTube.'; return; }
+    setMyVideo(exId, id);
+    openVideo(exId);
+  };
+  const reset = document.getElementById('ytLinkReset');
+  if(reset) reset.onclick = ()=>{ setMyVideo(exId, ''); openVideo(exId); };
+}
+
 async function openVideo(exId){
   const ex = EX[exId];
   const token = ++videoToken;
@@ -1852,7 +1962,7 @@ async function openVideo(exId){
   frame.innerHTML = '<div class="video-msg">Loading\u2026</div>';
   overlay.classList.add('open');
 
-  let vid = VIDEOS[exId] || getCachedVideo(exId);
+  let vid = getMyVideo(exId) || VIDEOS[exId] || getCachedVideo(exId);
   if(!vid && getYtKey()){
     frame.innerHTML = '<div class="video-msg">Finding a video\u2026</div>';
     vid = await findVideo(exId);
@@ -1862,7 +1972,10 @@ async function openVideo(exId){
   if(vid){
     frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${ex.name}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     foot.innerHTML = `<a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">Open in YouTube \u2197</a>
-      <a href="${searchUrl}" target="_blank" rel="noopener">More videos \u2197</a>`;
+      <a href="${searchUrl}" target="_blank" rel="noopener">More videos \u2197</a>
+      <button id="ytChange">Use a different video</button>`;
+    const change = document.getElementById('ytChange');
+    if(change) change.onclick = ()=>{ extra.innerHTML = pastePanelHtml(exId); wirePastePanel(exId); };
     return;
   }
 
@@ -1870,8 +1983,9 @@ async function openVideo(exId){
   frame.innerHTML = '';
   frame.style.aspectRatio = 'auto';
   extra.innerHTML = `<div class="video-fallback">
-    <p style="margin:0;">${getYtKey() ? 'Couldn\u2019t load a video for this one.' : 'No built-in video for this exercise yet.'}</p>
+    <p style="margin:0;">${getYtKey() ? 'Couldn\u2019t load a video for this one.' : 'No built-in video for this one yet \u2014 add your own below.'}</p>
     ${videoError ? `<div class="vf-err">${videoError}</div>` : ''}
+    ${pastePanelHtml(exId)}
     <details ${videoError ? 'open' : ''}>
       <summary>Play videos for every exercise right here</summary>
       <ol>
@@ -1884,6 +1998,7 @@ async function openVideo(exId){
     </details>
   </div>`;
   foot.innerHTML = `<a href="${searchUrl}" target="_blank" rel="noopener">Search on YouTube \u2197</a>`;
+  wirePastePanel(exId);
   const saveBtn = document.getElementById('ytKeySave');
   if(saveBtn) saveBtn.onclick = ()=>{
     const v = (document.getElementById('ytKeyInput').value || '').trim();
@@ -2154,6 +2269,122 @@ function watchBtnHtml(){
     ? `<div class="remote-note">On your watch, open the media controls. <b>Play/Pause</b> starts the next timed hold (or stops a running timer), <b>Next</b> starts the next hold, <b>Previous</b> stops. The countdown shows on the watch.</div>`
     : (remoteMsg ? `<div class="remote-note">${remoteMsg}</div>` : '');
   return `<button class="swap-day-btn" id="watchBtn">${label}</button>${note}`;
+}
+
+/* ---- Measurements tracker (weight, waist, hips, thigh) ---- */
+const MEASURES = [
+  {k:'weight', label:'Weight', unit:'kg', color:'#14213B'},
+  {k:'waist', label:'Waist', unit:'cm', color:'#1F8A70'},
+  {k:'hips', label:'Hips / glutes', unit:'cm', color:'#E2603A'},
+  {k:'thigh', label:'Mid-thigh', unit:'cm', color:'#7C5CBF'},
+];
+let measureDraft = {};
+let measureDelArmed = null;
+function isoToday(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function loadMeasures(){
+  try{ const a = JSON.parse(localStorage.getItem('wk-measures') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+}
+function saveMeasures(list){
+  try{ localStorage.setItem('wk-measures', JSON.stringify(list)); }catch(e){ /* ignore */ }
+}
+function fmtNum(v){ return (Math.round(v*10)/10).toString(); }
+function fmtDelta(d){
+  const a = Math.abs(Math.round(d*10)/10);
+  if(a === 0) return '\u2014';
+  return (d < 0 ? '\u25BC ' : '\u25B2 ') + a;
+}
+function daysAgo(iso){
+  const p = iso.split('-').map(Number);
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((t - new Date(p[0], p[1]-1, p[2])) / 86400000);
+}
+function sparkSvg(values, color){
+  if(values.length < 2) return '';
+  const w = 100, h = 28, pad = 3;
+  const min = Math.min.apply(null, values), max = Math.max.apply(null, values), span = (max - min) || 1;
+  const pts = values.map((v,i)=>[pad + i*(w-2*pad)/(values.length-1), h - pad - (v-min)/span*(h-2*pad)]);
+  const d = pts.map((p,i)=>(i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const last = pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="spark-line" pathLength="1" d="${d}" stroke="${color}"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" fill="${color}"/></svg>`;
+}
+// One entry per day: saving again today updates today's entry (only the fields you typed)
+function saveMeasureEntry(){
+  const entry = {date: isoToday()};
+  let any = false;
+  MEASURES.forEach(m=>{
+    const v = parseFloat(String(measureDraft[m.k] || '').replace(',', '.'));
+    if(isFinite(v) && v > 0){ entry[m.k] = v; any = true; }
+  });
+  if(!any) return false;
+  const all = loadMeasures();
+  const prev = all.find(e => e.date === entry.date);
+  const list = all.filter(e => e.date !== entry.date);
+  list.push(Object.assign({}, prev || {}, entry));
+  list.sort((a,b)=> a.date < b.date ? -1 : 1);
+  saveMeasures(list);
+  measureDraft = {};
+  return true;
+}
+function deleteMeasure(date){
+  saveMeasures(loadMeasures().filter(e => e.date !== date));
+}
+function renderMeasure(){
+  document.getElementById('headerTitle').textContent = 'MEASUREMENTS';
+  document.getElementById('backBtn').style.display = 'block';
+  document.getElementById('backBtn').onclick = ()=>{ screen = 'home'; render(); };
+  document.getElementById('dayTabs').innerHTML = '';
+  document.getElementById('fabRow').style.display = 'none';
+
+  const list = loadMeasures();
+  const last = list.length ? list[list.length-1] : null;
+  const ago = last ? daysAgo(last.date) : null;
+  const nudge = last
+    ? (ago === 0 ? 'Logged today \u2713' : 'Last logged ' + ago + ' day' + (ago === 1 ? '' : 's') + ' ago \u2014 about once a month is right for body measurements.')
+    : 'No entries yet \u2014 take your first set today so you have a starting point.';
+
+  const fields = MEASURES.map(m=>`<label class="m-field"><span>${m.label} (${m.unit})</span><input type="text" inputmode="decimal" autocomplete="off" data-m="${m.k}" value="${measureDraft[m.k] || ''}" placeholder="${last && last[m.k] !== undefined ? fmtNum(last[m.k]) : ''}"></label>`).join('');
+
+  const cards = MEASURES.map(m=>{
+    const vals = list.filter(e => e[m.k] !== undefined).map(e => e[m.k]);
+    if(!vals.length) return '';
+    const latest = vals[vals.length-1], first = vals[0], prev = vals.length > 1 ? vals[vals.length-2] : null;
+    return `<div class="m-card"><div class="m-label">${m.label}</div><div class="m-val">${fmtNum(latest)}<small> ${m.unit}</small></div>${prev !== null ? `<div class="m-delta">${fmtDelta(latest-prev)} since last \u00b7 ${fmtDelta(latest-first)} total</div>` : '<div class="m-delta">First entry</div>'}${sparkSvg(vals, m.color)}</div>`;
+  }).join('');
+
+  const rows = list.slice().reverse().map(e=>{
+    const txt = MEASURES.filter(m => e[m.k] !== undefined).map(m => m.label.split(' ')[0] + ' ' + fmtNum(e[m.k])).join(' \u00b7 ');
+    return `<div class="m-row"><div class="m-date">${e.date}</div><div class="m-vals">${txt}</div><button class="m-del" data-del="${e.date}">${measureDelArmed === e.date ? 'Tap again to delete' : '\u2715'}</button></div>`;
+  }).join('');
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <p class="home-intro">The scale can lie day to day. Waist, hips and thigh tell you where it\u2019s actually coming off \u2014 hips and thighs are usually last.</p>
+    <div class="m-nudge">${nudge}</div>
+    <div class="m-form">${fields}</div>
+    <div class="m-msg" id="mMsg"></div>
+    <button class="m-save" id="mSave">Save today\u2019s entry</button>
+    <div class="m-nudge" style="margin-top:6px;">Waist: at the navel. Hips: around the widest part of the glutes. Thigh: halfway between hip crease and knee, standing relaxed. Same time of day, same tape position.</div>
+    ${list.length ? `<div class="section-title">Progress</div><div class="m-grid">${cards}</div><div class="section-title">History</div>${rows}` : ''}
+    <div class="m-nudge" style="margin-top:14px;">Photo every ~2 weeks (front, side, back; same spot and light) is the other half of tracking. Keep those on your phone \u2014 this app doesn\u2019t store photos.</div>
+  `;
+  app.querySelectorAll('[data-m]').forEach(el=>{
+    el.oninput = ()=>{ measureDraft[el.dataset.m] = el.value; };
+  });
+  const saveBtn = document.getElementById('mSave');
+  if(saveBtn) saveBtn.onclick = ()=>{
+    if(saveMeasureEntry()){ measureDelArmed = null; render(); }
+    else { document.getElementById('mMsg').textContent = 'Enter at least one number first.'; }
+  };
+  app.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(measureDelArmed === btn.dataset.del){ deleteMeasure(btn.dataset.del); measureDelArmed = null; }
+      else { measureDelArmed = btn.dataset.del; }
+      render();
+    };
+  });
 }
 
 function slotDone(slot){
@@ -2434,6 +2665,7 @@ function render(){
   if(screen === 'quiz'){ renderQuiz(); }
   else if(screen === 'advisory'){ renderAdvisory(); }
   else if(screen === 'nutrition'){ renderNutrition(); }
+  else if(screen === 'measure'){ renderMeasure(); }
   else if(screen === 'program' && currentProgram){ renderProgramView(); }
   else { renderHome(); }
   // Only animate when the view actually changes (screen / day / quiz step),
