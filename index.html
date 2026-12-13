@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>Training Programs</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#14213B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workouts">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><rect width=%2240%22 height=%2240%22 rx=%228%22 fill=%22%2314213B%22/><line x1=%2210%22 y1=%2220%22 x2=%2230%22 y2=%2220%22 stroke=%22%23E2603A%22 stroke-width=%224%22/><rect x=%226%22 y=%2214%22 width=%226%22 height=%2212%22 fill=%22%23E2603A%22/><rect x=%2228%22 y=%2214%22 width=%226%22 height=%2212%22 fill=%22%23E2603A%22/></svg>">
 <style>
   :root{
@@ -375,6 +382,10 @@
   .quiz-next:disabled{opacity:.4;cursor:default;}
   .tool-row{display:flex;gap:10px;margin-bottom:20px;}
   .tool-row .nutri-btn{margin-bottom:0;flex:1;}
+  .nutri-btn.install{background:#FDEBE4;border-color:#F3C4B3;color:#9A3412;margin-top:-10px;}
+  .install-steps{margin:10px 0 0 0;padding-left:20px;font-size:13.5px;line-height:1.6;color:var(--ink);}
+  .install-steps li{margin-bottom:8px;}
+  .install-note{margin-top:12px;font-size:12px;color:var(--sub);line-height:1.5;}
   .nutri-btn.alt{background:#EEF0FA;border-color:#C9CFEA;color:#2E3A6B;}
   .m-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
   .m-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;}
@@ -457,6 +468,14 @@
     <h2>Swap with which day?</h2>
     <p class="meta" id="daySwapMeta"></p>
     <div id="daySwapOptions"></div>
+  </div>
+</div>
+
+<div class="overlay" id="installOverlay">
+  <div class="sheet">
+    <button class="close" id="closeInstall"></button>
+    <h2>Add to Home Screen</h2>
+    <div id="installBody"></div>
   </div>
 </div>
 
@@ -1130,7 +1149,64 @@ let screen = 'home'; // 'home' | 'quiz' | 'advisory' | 'program' | 'nutrition'
 let quizStep = 0;
 let quizAnswers = {};
 let nutriGoal = 'Maintain';
-const APP_VERSION = '13 Dec 2026 \u00b7 60-min split + band warm-up';
+/* ---- Add to Home Screen (iOS + Android) ---- */
+const INSTALL_ENABLED = true;
+let deferredInstall = null;
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+function isIOS(){
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isAndroid(){ return /Android/i.test(navigator.userAgent || ''); }
+function installBtnHtml(){
+  if(!INSTALL_ENABLED || isStandalone()) return '';
+  if(!(isIOS() || isAndroid() || deferredInstall)) return '';
+  return '<button class="nutri-btn install" id="openInstall">\uD83D\uDCF2 Add to Home Screen</button>';
+}
+if(INSTALL_ENABLED){
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall = e; });
+  window.addEventListener('appinstalled', ()=>{
+    deferredInstall = null;
+    const b = document.getElementById('openInstall'); if(b) b.remove();
+  });
+  if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+    window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  }
+}
+function openInstall(){
+  if(deferredInstall){
+    const ev = deferredInstall; deferredInstall = null;
+    ev.prompt();
+    if(ev.userChoice) ev.userChoice.catch(()=>{});
+    return;
+  }
+  let html;
+  if(isIOS()){
+    html = `<ol class="install-steps">
+      <li>Open this page in <b>Safari</b> (if you\u2019re inside WhatsApp or another app, tap \u22EF and choose <i>Open in Safari</i>).</li>
+      <li>Tap the <b>Share</b> button (the square with an arrow \u2191) at the bottom of the screen.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. The app icon appears on your home screen.</li></ol>
+      <p class="install-note">Heads up: on iPhone, the home-screen icon keeps its own saved progress, separate from Safari. Do your sessions from the icon from then on.</p>`;
+  } else if(isAndroid()){
+    html = `<ol class="install-steps">
+      <li>Open this page in <b>Chrome</b> or <b>Samsung Internet</b> (not inside another app).</li>
+      <li>Tap the <b>\u22EE</b> menu (Samsung Internet: the <b>\u2261</b> menu).</li>
+      <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+      <li>Confirm with <b>Install</b> / <b>Add</b>. The icon appears on your home screen.</li></ol>
+      <p class="install-note">If the one-tap install doesn\u2019t show up, the menu route above always works.</p>`;
+  } else {
+    html = `<p class="install-note" style="margin-top:0;font-size:13px;">Open this page on your phone, then use <b>Share \u2192 Add to Home Screen</b> (iPhone, Safari) or the browser menu \u2192 <b>Install app</b> (Android).</p>`;
+  }
+  document.getElementById('installBody').innerHTML = html;
+  document.getElementById('installOverlay').classList.add('open');
+}
+document.getElementById('closeInstall').onclick = ()=> document.getElementById('installOverlay').classList.remove('open');
+document.getElementById('installOverlay').onclick = (e)=>{ if(e.target.id==='installOverlay') e.currentTarget.classList.remove('open'); };
+
+const APP_VERSION = '13 Dec 2026 \u00b7 home-screen install';
 const expandedCards = new Set(); // completed exercise cards the user re-opened
 let popKey = null;      // pip that was just ticked (gets a pop animation)
 let justDoneKey = null; // exercise card that just collapsed (gets a flash)
@@ -1539,6 +1615,7 @@ function renderHome(){
     </div>
     <div class="app-ver">Version ${APP_VERSION}</div>
     <div class="tool-row"><button class="nutri-btn" id="openNutrition">\u{1F957} Nutrition</button><button class="nutri-btn alt" id="openMeasure">\uD83D\uDCCF Measurements</button></div>
+    ${installBtnHtml()}
   `;
   app.querySelectorAll('[data-open]').forEach(btn=>{
     btn.onclick = ()=> enterProgram(btn.dataset.open);
@@ -1551,6 +1628,7 @@ function renderHome(){
   }
   document.getElementById('openNutrition').onclick = ()=>{ screen='nutrition'; render(); };
   document.getElementById('openMeasure').onclick = ()=>{ screen='measure'; render(); };
+  const ib = document.getElementById('openInstall'); if(ib) ib.onclick = openInstall;
   animateHero(app);
 }
 
